@@ -174,7 +174,7 @@ textarea{min-height:120px;resize:vertical}
 .cta{max-width:1080px;margin:0 auto;border-radius:24px;padding:56px;display:grid;grid-template-columns:1fr 1fr;gap:56px;position:relative;overflow:hidden;background:linear-gradient(160deg,rgba(108,99,255,.3),rgba(8,14,60,.4))}
 .cta::before{content:"";position:absolute;top:0;left:15%;right:15%;height:1px;background:linear-gradient(90deg,transparent,rgba(160,240,255,.9),transparent)}
 .cta h2{font-size:clamp(2.3rem,4.6vw,3.8rem)}
-.cta .info{color:var(--ink2);margin-top:26px}
+.cta .info{color:var(--ink2);margin-top:26px}.cta .info a:hover{color:#fff;text-decoration:underline}.fnote{color:var(--ink3);font-size:.85rem}
 footer{position:relative;z-index:1;padding:110px 28px 30px}
 .fgrid{max-width:1200px;margin:0 auto;display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr;gap:40px;padding-bottom:40px;border-bottom:1px solid var(--line)}
 footer p{color:var(--ink3);font-size:.95rem;max-width:280px;margin-top:16px}
@@ -351,7 +351,7 @@ footer li a:hover{color:#fff}
           <span class="eyebrow">Get started</span>
           <h2>Start your project <em class="grad">today.</em></h2>
           <p class="lede" style="margin-top:20px">Share a few details and we will reply within one working day with next steps and a clear estimate.</p>
-          <p class="info">Email: hello@ktsolution.example<br>Phone: +91 00000 00000</p>
+          <p class="info">Email: <a href="mailto:ktsolution2026@gmail.com">ktsolution2026@gmail.com</a><br>Phone: <a href="tel:+917358567430">+917358567430</a></p>
         </div>
         <div>
           {% if sent %}<div class="ok" role="status">Thanks, {{ sent }}. We received your message and will reply within one working day.</div>{% endif %}
@@ -361,6 +361,7 @@ footer li a:hover{color:#fff}
             <label>What do you need?<select name="service">{% for s in services %}<option>{{ s.title }}</option>{% endfor %}</select></label>
             <label>Project details<textarea name="message" required maxlength="1500"></textarea></label>
             <button class="btn fill" type="submit">Send message</button>
+            <p class="fnote">Your details go to our team on WhatsApp. If WhatsApp opens, tap Send to finish.</p>
           </form>
         </div>
       </div>

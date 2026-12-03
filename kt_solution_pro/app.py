@@ -8,6 +8,9 @@ Visitor opinions are saved in feedback.json next to this file.
 Enquiries are saved in enquiries.json.
 """
 import json
+import os
+import urllib.parse
+import urllib.request
 from datetime import datetime
 from pathlib import Path
 
@@ -115,19 +118,48 @@ def opinion():
     return redirect(url_for("home", thanks=name) + "#opinion")
 
 
+WHATSAPP_NUMBER = "917358567430"   # enquiries are sent to this WhatsApp number
+
+
+def whatsapp_text(d):
+    return ("New enquiry from the KT Solution website\n"
+            f"Name: {d['name']}\nEmail: {d['email']}\n"
+            f"Service: {d['service']}\nDetails: {d['message']}")
+
+
+def send_whatsapp_api(text):
+    """Automatic delivery through CallMeBot, only if CALLMEBOT_APIKEY is set."""
+    key = os.environ.get("CALLMEBOT_APIKEY")
+    if not key:
+        return False
+    url = ("https://api.callmebot.com/whatsapp.php?phone=%2B" + WHATSAPP_NUMBER
+           + "&text=" + urllib.parse.quote(text) + "&apikey=" + urllib.parse.quote(key))
+    try:
+        with urllib.request.urlopen(url, timeout=8) as r:
+            return 200 <= r.status < 300
+    except Exception:
+        return False
+
+
 @app.route("/contact", methods=["POST"])
 def contact():
-    name = request.form.get("name", "").strip()[:60] or "friend"
-    items = load(ENQUIRY_FILE)
-    items.append({
-        "name": name,
+    data = {
+        "name": request.form.get("name", "").strip()[:60] or "friend",
         "email": request.form.get("email", "").strip()[:120],
         "service": request.form.get("service", "").strip()[:80],
         "message": request.form.get("message", "").strip()[:1500],
-        "date": datetime.now().isoformat(timespec="seconds"),
-    })
-    save(ENQUIRY_FILE, items)
-    return redirect(url_for("home", sent=name) + "#contact")
+    }
+    try:  # saving to a file can fail on hosts with a read-only disk
+        items = load(ENQUIRY_FILE)
+        items.append({**data, "date": datetime.now().isoformat(timespec="seconds")})
+        save(ENQUIRY_FILE, items)
+    except OSError:
+        pass
+    text = whatsapp_text(data)
+    if send_whatsapp_api(text):
+        return redirect(url_for("home", sent=data["name"]) + "#contact")
+    # Otherwise open WhatsApp with the details filled in, ready to send.
+    return redirect("https://wa.me/" + WHATSAPP_NUMBER + "?text=" + urllib.parse.quote(text[:900]))
 
 
 if __name__ == "__main__":
